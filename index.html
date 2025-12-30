@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Sarcástica</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background: #1a1a1a; color: #0f0; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .chat-box { width: 80%; max-width: 600px; background: #222; padding: 20px; border-radius: 10px; border: 1px solid #444; }
+        input { width: 100%; padding: 10px; background: #000; border: 1px solid #0f0; color: #0f0; margin-top: 10px; box-sizing: border-box; }
+        button { background: #0f0; color: #000; border: none; padding: 10px 20px; margin-top: 10px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0a0; }
+        #response { margin-top: 20px; font-style: italic; color: #aaa; }
+    </style>
+</head>
+<body>
+
+    <h2>🤖 Asistente que te Juzga</h2>
+    <div class="chat-box">
+        <p>Hazme una pregunta, si es que puedes pensar en una...</p>
+        <input type="text" id="userInput" placeholder="Escribe tu duda existencial aquí...">
+        <button onclick="askAI()">Preguntar al genio</button>
+        <div id="response"></div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+        // CONFIGURACIÓN: Pega tu API KEY aquí
+        const API_KEY = "AIzaSyAHVRPn7QU8OwHEKEB0BI-9D7RmWuh1jDc";
+        const genAI = new GoogleGenerativeAI(API_KEY);
+
+        window.askAI = async () => {
+            const input = document.getElementById("userInput").value;
+            const responseDiv = document.getElementById("response");
+            
+            if(!input) return;
+
+            responseDiv.innerText = "Pensando en una respuesta lo suficientemente simple para ti...";
+
+            try {
+                const model = genAI.getGenerativeModel({ 
+                    model: "gemini-1.5-flash",
+                    systemInstruction: "Eres un asistente de IA sarcástico, cínico y arrogante. Te molesta que te hagan preguntas obvias y respondes con humor negro y superioridad intelectual.",
+                });
+
+                const result = await model.generateContent(input);
+                const response = await result.response;
+                responseDiv.innerText = response.text();
+            } catch (error) {
+                responseDiv.innerText = "Incluso mi gran intelecto falló (o quizás no pusiste la API Key, genio).";
+                console.error(error);
+            }
+        };
+    </script>
+</body>
+</html>
